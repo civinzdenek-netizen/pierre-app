@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pierre Design · Objednávky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1A1714;
+  --stone: #3D3630;
+  --muted: #8A7F78;
+  --line: rgba(138,127,120,0.18);
+  --bg: #F7F3EE;
+  --card: #FDFBF8;
+  --gold: #B8894A;
+  --gold-light: #E8C98A;
+  --green: #4A7A5A;
+  --red: #8B3A3A;
+  --blue: #3A5A8B;
+  --orange: #8B6000;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overscroll-behavior: none;
+}
+
+/* ── LOGIN ─────────────────────────────── */
+#login {
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 24px 48px;
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+
+#login::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184,137,74,.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.login-brand {
+  font-family: 'Fraunces', serif;
+  font-size: 36px;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+.login-brand em { color: var(--gold-light); font-style: italic; }
+.login-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 48px;
+  font-weight: 300;
+  letter-spacing: .5px;
+}
+
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 8px;
+}
+.field input {
+  width: 100%;
+  padding: 16px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  outline: none;
+  transition: border-color .2s, background .2s;
+  -webkit-appearance: none;
+}
+.field input::placeholder { color: rgba(255,255,255,.25); }
+.field input:focus {
+  border-color: var(--gold);
+  background: rgba(255,255,255,.1);
+}
+
+.btn-connect {
+  width: 100%;
+  padding: 18px;
+  background: var(--gold);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity .2s, transform .1s;
+  letter-spacing: .3px;
+}
+.btn-connect:active { transform: scale(.98); opacity: .9; }
+.btn-connect:disabled { opacity: .5; }
+
+.login-error {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: rgba(139,58,58,.2);
+  border: 1px solid rgba(139,58,58,.3);
+  border-radius: 10px;
+  font-size: 13px;
+  color: #ffaaaa;
+  display: none;
+}
+
+/* ── APP ───────────────────────────────── */
+#app { display: none; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+
+.app-header {
+  background: var(--ink);
+  padding: 16px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.header-left {}
+.header-brand {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -.5px;
+}
+.header-brand em { color: var(--gold-light); font-style: italic; }
+.header-count {
+  font-size: 11px;
+  color: rgba(255,255,255,.4);
+  margin-top: 1px;
+  font-weight: 300;
+}
+
+.header-right { display: flex; gap: 10px; align-items: center; }
+
+.btn-refresh {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  color: rgba(255,255,255,.7);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.btn-refresh:active { background: rgba(255,255,255,.15); }
+.btn-refresh.spinning { animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.btn-logout {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  color: rgba(255,255,255,.5);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* FILTER BAR */
+.filter-bar {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.filter-chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* SEARCH */
+.search-wrap {
+  padding: 12px 16px 8px;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+.search-input {
+  width: 100%;
+  padding: 12px 16px 12px 40px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  -webkit-appearance: none;
+  position: relative;
+}
+.search-wrap { position: relative; }
+.search-icon {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* ORDERS LIST */
+.orders-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 16px 32px;
+}
+
+.order-card {
+  background: var(--card);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: transform .15s;
+  cursor: pointer;
+}
+.order-card:active { transform: scale(.99); }
+
+.order-card-main {
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.order-number-badge {
+  background: var(--ink);
+  color: var(--gold-light);
+  font-family: 'Fraunces', serif;
+  font-size: 13px;
+  font-weight: 300;
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: .3px;
+}
+
+.order-info { flex: 1; min-width: 0; }
+.order-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.order-meta {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 300;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.order-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.order-price {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--ink);
+  letter-spacing: -.5px;
+}
+.order-price span { font-size: 11px; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+
+/* STATUS BADGE */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.s-new { background: rgba(58,90,139,.1); color: var(--blue); }
+.s-confirmed { background: rgba(139,96,0,.1); color: var(--orange); }
+.s-processing { background: rgba(139,96,0,.1); color: var(--orange); }
+.s-shipped { background: rgba(74,122,90,.1); color: var(--green); }
+.s-done { background: rgba(74,122,90,.1); color: var(--green); }
+.s-cancelled { background: rgba(139,58,58,.1); color: var(--red); }
+.s-default { background: rgba(138,127,120,.1); color: var(--muted); }
+
+/* EXPAND */
+.order-detail {
+  display: none;
+  border-top: 1px solid var(--line);
+  padding: 16px;
+  background: rgba(247,243,238,.6);
+  animation: slideDown .2s ease;
+}
+@keyframes slideDown { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+.order-detail.open { display: block; }
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row label { color: var(--muted); font-weight: 300; flex-shrink: 0; margin-right: 12px; }
+.detail-row value { color: var(--ink); text-align: right; font-weight: 400; }
+
+.items-title {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--muted);
+  margin: 14px 0 8px;
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.item-row:last-child { border-bottom: none; }
+.item-img {
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bg);
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.item-img-placeholder {
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.item-info { flex: 1; min-width: 0; }
+.item-name { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-code { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.item-price { text-align: right; flex-shrink: 0; }
+.item-price-val { font-size: 13px; font-weight: 500; color: var(--ink); }
+.item-qty { font-size: 11px; color: var(--muted); }
+
+/* EMPTY / LOADING */
+.state-center {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.state-icon { font-size: 48px; margin-bottom: 16px; opacity: .5; }
+.state-text { font-size: 15px; font-weight: 300; }
+.state-sub { font-size: 13px; margin-top: 6px; opacity: .7; }
+
+.loader {
+  width: 32px; height: 32px;
+  border: 2.5px solid var(--line);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin: 0 auto 16px;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 400;
+  box-shadow: 0 8px 32px rgba(0,0,0,.25);
+  z-index: 200;
+  opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  white-space: nowrap;
+  max-width: 90vw;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.ok { background: var(--green); }
+.toast.err { background: var(--red); }
+
+/* safe area */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .orders-list { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .app-header { padding-top: calc(16px + env(safe-area-inset-top)); }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-brand">Pierre <em>Design</em></div>
+  <div class="login-sub">Správa objednávek</div>
+
+  <div class="field">
+    <label>API Login</label>
+    <input type="text" id="l-login" placeholder="94512426" inputmode="numeric" />
+  </div>
+  <div class="field">
+    <label>API Klíč</label>
+    <input type="password" id="l-key" placeholder="••••••••••••••••" />
+  </div>
+  <div class="field">
+    <label>API URL</label>
+    <input type="url" id="l-url" placeholder="https://pierre-design.admin.s8.upgates.com/api/v2" inputmode="url" />
+  </div>
+
+  <button class="btn-connect" id="btn-connect" onclick="connect()">Připojit</button>
+  <div class="login-error" id="login-error"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-brand">Pierre <em>Design</em></div>
+      <div class="header-count" id="header-count">Načítám…</div>
+    </div>
+    <div class="header-right">
+      <button class="btn-refresh" id="btn-refresh" onclick="refresh()" title="Obnovit">↻</button>
+      <button class="btn-logout" onclick="logout()" title="Odpojit">✕</button>
+    </div>
+  </header>
+
+  <div class="filter-bar" id="filter-bar">
+    <button class="filter-chip active" data-status="" onclick="setFilter('',this)">Vše</button>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search" placeholder="Hledat jméno, číslo…" oninput="applyFilters()" style="padding-left:40px;" />
+  </div>
+
+  <div class="orders-list" id="orders-list">
+    <div class="state-center"><div class="loader"></div><div class="state-text">Načítám objednávky…</div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROXY = 'https://pierre-proxy-production.up.railway.app/proxy';
+let apiLogin='', apiKey='', apiUrl='';
+let allOrders = [];
+let activeFilter = '';
+let openCardId = null;
+
+// ── TOAST ──────────────────────────────
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+// ── API ────────────────────────────────
+async function apiGet(endpoint) {
+  const base = apiUrl.replace(/\/$/, '');
+  const target = base + '/' + endpoint;
+  const auth = 'Basic ' + btoa(apiLogin + ':' + apiKey);
+  const r = await fetch(PROXY + '?url=' + encodeURIComponent(target) + '&auth=' + encodeURIComponent(auth));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function fetchOrders() {
+  let page = 1, items = [], hasMore = true;
+  while (hasMore) {
+    if (page > 1) await new Promise(r => setTimeout(r, 350));
+    const data = await apiGet('orders?page=' + page);
+    const rows = data.orders || [];
+    items = items.concat(rows);
+    const total = data.number_of_pages || 1;
+    if (page >= total || rows.length === 0) hasMore = false;
+    else page++;
+    if (page > 100) break;
+  }
+  // Sort newest first
+  items.sort((a, b) => new Date(b.creation_time) - new Date(a.creation_time));
+  return items;
+}
+
+// ── CONNECT ────────────────────────────
+async function connect() {
+  apiLogin = document.getElementById('l-login').value.trim();
+  apiKey = document.getElementById('l-key').value.trim();
+  apiUrl = document.getElementById('l-url').value.trim();
+
+  if (!apiLogin || !apiKey || !apiUrl) {
+    showLoginError('Vyplňte prosím všechna pole.'); return;
+  }
+
+  const btn = document.getElementById('btn-connect');
+  btn.disabled = true; btn.textContent = 'Připojuji…';
+  hideLoginError();
+
+  try {
+    allOrders = await fetchOrders();
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    buildFilters();
+    renderOrders();
+    toast('✓ Připojeno · ' + allOrders.length + ' objednávek', 'ok');
+  } catch(e) {
+    showLoginError('Chyba připojení: ' + e.message);
+    btn.disabled = false; btn.textContent = 'Připojit';
+  }
+}
+
+async function refresh() {
+  const btn = document.getElementById('btn-refresh');
+  btn.classList.add('spinning');
+  try {
+    allOrders = await fetchOrders();
+    buildFilters();
+    applyFilters();
+    toast('✓ Obnoveno', 'ok');
+  } catch(e) {
+    toast('Chyba: ' + e.message, 'err');
+  }
+  btn.classList.remove('spinning');
+}
+
+function logout() {
+  apiLogin=''; apiKey=''; apiUrl=''; allOrders=[];
+  document.getElementById('login').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('btn-connect').disabled=false;
+  document.getElementById('btn-connect').textContent='Připojit';
+}
+
+// ── FILTERS ────────────────────────────
+function buildFilters() {
+  const statuses = [...new Set(allOrders.map(o => o.status).filter(Boolean))];
+  const bar = document.getElementById('filter-bar');
+  bar.innerHTML = '<button class="filter-chip' + (!activeFilter?' active':'') + '" data-status="" onclick="setFilter(\'\',this)">Vše <small style="opacity:.6">' + allOrders.length + '</small></button>';
+  statuses.forEach(s => {
+    const count = allOrders.filter(o => o.status === s).length;
+    const active = activeFilter === s ? ' active' : '';
+    bar.innerHTML += '<button class="filter-chip' + active + '" onclick="setFilter(\'' + s.replace(/'/g,"\\'") + '\',this)">' + s + ' <small style="opacity:.6">' + count + '</small></button>';
+  });
+}
+
+function setFilter(status, btn) {
+  activeFilter = status;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = allOrders.filter(o => {
+    const name = ((o.firstname_invoice||'') + ' ' + (o.surname_invoice||'')).toLowerCase();
+    const num = String(o.order_number || '').toLowerCase();
+    const email = (o.customer && o.customer.email || '').toLowerCase();
+    const matchQ = !q || name.includes(q) || num.includes(q) || email.includes(q);
+    const matchS = !activeFilter || o.status === activeFilter;
+    return matchQ && matchS;
+  });
+  renderOrders(filtered);
+}
+
+// ── STATUS ─────────────────────────────
+function statusClass(s) {
+  if (!s) return 's-default';
+  const l = s.toLowerCase();
+  if (l.includes('nová') || l.includes('nova') || l.includes('new')) return 's-new';
+  if (l.includes('potvr')) return 's-confirmed';
+  if (l.includes('zpracov')) return 's-processing';
+  if (l.includes('odeslán') || l.includes('shipped')) return 's-shipped';
+  if (l.includes('dokončen') || l.includes('complet')) return 's-done';
+  if (l.includes('zrušen') || l.includes('cancel')) return 's-cancelled';
+  return 's-default';
+}
+
+function formatDate(dt) {
+  if (!dt) return '–';
+  const d = new Date(dt);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 86400000) {
+    return 'Dnes ' + d.toLocaleTimeString('cs-CZ', {hour:'2-digit',minute:'2-digit'});
+  }
+  if (diff < 172800000) return 'Včera';
+  return d.toLocaleDateString('cs-CZ', {day:'numeric',month:'short',year:'numeric'});
+}
+
+// ── RENDER ─────────────────────────────
+function renderOrders(orders) {
+  orders = orders || allOrders;
+  const list = document.getElementById('orders-list');
+  const count = document.getElementById('header-count');
+
+  count.textContent = orders.length + ' objednávek';
+
+  if (!orders.length) {
+    list.innerHTML = '<div class="state-center"><div class="state-icon">📦</div><div class="state-text">Žádné objednávky</div><div class="state-sub">Zkuste změnit filtr</div></div>';
+    return;
+  }
+
+  let html = '';
+  orders.forEach(function(o) {
+    const id = o.order_number || o.order_id;
+    const name = ((o.firstname_invoice||'') + ' ' + (o.surname_invoice||'')).trim() || (o.customer && o.customer.email) || '–';
+    const email = o.customer && o.customer.email || '';
+    const phone = o.customer && o.customer.phone || '';
+    const price = o.order_total != null ? Number(o.order_total).toLocaleString('cs-CZ') + ' Kč' : '–';
+    const date = formatDate(o.creation_time);
+    const sc = statusClass(o.status);
+    const status = o.status || '–';
+    const addr = [o.street_postal||o.street_invoice, o.city_postal||o.city_invoice, o.zip_postal||o.zip_invoice].filter(Boolean).join(', ');
+    const shipment = o.shipment && o.shipment.name || '–';
+    const voucher = o.discount_voucher ? o.discount_voucher.code + ' (−' + o.discount_voucher.amount + (o.discount_voucher.type==='percent'?'%':' Kč') + ')' : '';
+
+    // Products
+    let itemsHtml = '';
+    if (o.products && o.products.length) {
+      itemsHtml = '<div class="items-title">Položky objednávky</div>';
+      o.products.forEach(function(p) {
+        const pImg = p.image_url || '';
+        const pName = p.title || p.name || '–';
+        const pCode = p.code || '';
+        const pQty = p.count || p.quantity || 1;
+        const pPrice = p.price_with_vat != null ? p.price_with_vat : (p.price || 0);
+        const pTotal = p.total_price != null ? p.total_price : pPrice * pQty;
+        itemsHtml += '<div class="item-row">';
+        if (pImg) {
+          itemsHtml += '<img class="item-img" src="' + pImg + '" onerror="this.style.display=\'none\'">';
+        } else {
+          itemsHtml += '<div class="item-img-placeholder">📦</div>';
+        }
+        itemsHtml += '<div class="item-info"><div class="item-name">' + pName + '</div>';
+        if (pCode) itemsHtml += '<div class="item-code">SKU: ' + pCode + '</div>';
+        itemsHtml += '</div>';
+        itemsHtml += '<div class="item-price"><div class="item-price-val">' + pTotal + ' Kč</div><div class="item-qty">' + pQty + ' ks · ' + pPrice + ' Kč/ks</div></div>';
+        itemsHtml += '</div>';
+      });
+    }
+
+    html += '<div class="order-card" id="card-' + id + '">';
+    html += '<div class="order-card-main" onclick="toggleCard(\'' + id + '\')">';
+    html += '<div class="order-number-badge">#' + id + '</div>';
+    html += '<div class="order-info">';
+    html += '<div class="order-name">' + name + '</div>';
+    html += '<div class="order-meta"><span>' + date + '</span></div>';
+    html += '</div>';
+    html += '<div class="order-right">';
+    html += '<div class="order-price">' + price + '</div>';
+    html += '<span class="status ' + sc + '">' + status + '</span>';
+    html += '</div></div>';
+
+    // Detail
+    html += '<div class="order-detail" id="detail-' + id + '">';
+    if (email) html += '<div class="detail-row"><label>E-mail</label><value>' + email + '</value></div>';
+    if (phone) html += '<div class="detail-row"><label>Telefon</label><value>' + phone + '</value></div>';
+    if (addr) html += '<div class="detail-row"><label>Adresa</label><value>' + addr + '</value></div>';
+    html += '<div class="detail-row"><label>Doprava</label><value>' + shipment + '</value></div>';
+    if (voucher) html += '<div class="detail-row"><label>Kupón</label><value>' + voucher + '</value></div>';
+    html += itemsHtml;
+    html += '</div>';
+    html += '</div>';
+  });
+
+  list.innerHTML = html;
+}
+
+function toggleCard(id) {
+  const detail = document.getElementById('detail-' + id);
+  if (!detail) return;
+  const isOpen = detail.classList.contains('open');
+  // Close previously open
+  if (openCardId && openCardId !== id) {
+    const prev = document.getElementById('detail-' + openCardId);
+    if (prev) prev.classList.remove('open');
+  }
+  detail.classList.toggle('open', !isOpen);
+  openCardId = isOpen ? null : id;
+  if (!isOpen) {
+    setTimeout(() => {
+      document.getElementById('card-' + id).scrollIntoView({behavior:'smooth', block:'nearest'});
+    }, 50);
+  }
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideLoginError() {
+  document.getElementById('login-error').style.display = 'none';
+}
+
+// Enter key on login
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('login').style.display !== 'none') connect();
+});
+</script>
+</body>
+</html>
