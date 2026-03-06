@@ -523,6 +523,25 @@ let allOrders = [];
 let activeFilter = '';
 let openCardId = null;
 
+// ── STORAGE ────────────────────────────
+function saveCredentials() {
+  localStorage.setItem('pd_login', apiLogin);
+  localStorage.setItem('pd_key', apiKey);
+  localStorage.setItem('pd_url', apiUrl);
+}
+function loadCredentials() {
+  return {
+    login: localStorage.getItem('pd_login') || '',
+    key: localStorage.getItem('pd_key') || '',
+    url: localStorage.getItem('pd_url') || ''
+  };
+}
+function clearCredentials() {
+  localStorage.removeItem('pd_login');
+  localStorage.removeItem('pd_key');
+  localStorage.removeItem('pd_url');
+}
+
 // ── TOAST ──────────────────────────────
 function toast(msg, type='') {
   const t = document.getElementById('toast');
@@ -573,6 +592,7 @@ async function connect() {
 
   try {
     allOrders = await fetchOrders();
+    saveCredentials();
     document.getElementById('login').style.display = 'none';
     document.getElementById('app').style.display = 'flex';
     buildFilters();
@@ -599,6 +619,7 @@ async function refresh() {
 }
 
 function logout() {
+  clearCredentials();
   apiLogin=''; apiKey=''; apiUrl=''; allOrders=[];
   document.getElementById('login').style.display='flex';
   document.getElementById('app').style.display='none';
@@ -767,6 +788,31 @@ function showLoginError(msg) {
 function hideLoginError() {
   document.getElementById('login-error').style.display = 'none';
 }
+
+// Auto-login if credentials saved
+(async function() {
+  const creds = loadCredentials();
+  if (creds.login && creds.key && creds.url) {
+    apiLogin = creds.login;
+    apiKey = creds.key;
+    apiUrl = creds.url;
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('orders-list').innerHTML = '<div class="state-center"><div class="loader"></div><div class="state-text">Načítám objednávky…</div></div>';
+    try {
+      allOrders = await fetchOrders();
+      buildFilters();
+      renderOrders();
+      toast('✓ ' + allOrders.length + ' objednávek', 'ok');
+    } catch(e) {
+      // Token expired or error - show login
+      clearCredentials();
+      document.getElementById('login').style.display = 'flex';
+      document.getElementById('app').style.display = 'none';
+      showLoginError('Relace vypršela, přihlaste se znovu.');
+    }
+  }
+})();
 
 // Enter key on login
 document.addEventListener('keydown', function(e) {
