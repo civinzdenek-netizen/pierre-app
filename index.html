@@ -733,6 +733,7 @@ function renderOrders(orders) {
     const deliveryAddr = [deliveryStreet, deliveryZip + ' ' + deliveryCity].filter(s => s.trim()).join(', ');
     const companyPostal = o.company_postal && o.company_postal !== deliveryName ? o.company_postal : '';
     const shipment = o.shipment && o.shipment.name || '–';
+    const payment = o.payment && o.payment.name || '';
     const voucher = o.discount_voucher ? o.discount_voucher.code + ' (−' + o.discount_voucher.amount + (o.discount_voucher.type==='percent'?'%':' Kč') + ')' : '';
 
     // Products
@@ -789,6 +790,7 @@ function renderOrders(orders) {
     }
     html += '<div class="detail-section-title">Doprava a platba</div>';
     html += '<div class="detail-row"><label>Doprava</label><value>' + shipment + '</value></div>';
+    if (payment) html += '<div class="detail-row"><label>Platba</label><value>' + payment + '</value></div>';
     if (voucher) html += '<div class="detail-row"><label>Kupón</label><value>' + voucher + '</value></div>';
     html += itemsHtml;
     html += '</div>';
