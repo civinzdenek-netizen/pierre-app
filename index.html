@@ -370,6 +370,17 @@ body {
   font-size: 13px;
 }
 .detail-row:last-child { border-bottom: none; }
+
+.detail-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  padding: 12px 0 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2px;
+}
 .detail-row label { color: var(--muted); font-weight: 300; flex-shrink: 0; margin-right: 12px; }
 .detail-row value { color: var(--ink); text-align: right; font-weight: 400; }
 
@@ -472,7 +483,7 @@ body {
 
   <div class="field">
     <label>API Login</label>
-    <input type="text" id="l-login" placeholder="94512426" inputmode="numeric" />
+    <input type="text" id="l-login" placeholder="94512426" inputmode="numeric" value="94512426" />
   </div>
   <div class="field">
     <label>API Klíč</label>
@@ -480,7 +491,7 @@ body {
   </div>
   <div class="field">
     <label>API URL</label>
-    <input type="url" id="l-url" placeholder="https://pierre-design.admin.s8.upgates.com/api/v2" inputmode="url" />
+    <input type="url" id="l-url" placeholder="https://pierre-design.admin.s8.upgates.com/api/v2" inputmode="url" value="https://pierre-design.admin.s8.upgates.com/api/v2" />
   </div>
 
   <button class="btn-connect" id="btn-connect" onclick="connect()">Připojit</button>
@@ -593,6 +604,7 @@ async function connect() {
   try {
     allOrders = await fetchOrders();
     saveCredentials();
+    activateNotifier();
     document.getElementById('login').style.display = 'none';
     document.getElementById('app').style.display = 'flex';
     buildFilters();
@@ -700,14 +712,24 @@ function renderOrders(orders) {
   let html = '';
   orders.forEach(function(o) {
     const id = o.order_number || o.order_id;
-    const name = ((o.firstname_invoice||'') + ' ' + (o.surname_invoice||'')).trim() || (o.customer && o.customer.email) || '–';
+    const firstName = o.firstname_invoice || o.firstname_postal || '';
+    const lastName = o.surname_invoice || o.surname_postal || '';
+    const fullName = (firstName + ' ' + lastName).trim();
+    const name = fullName || (o.customer && o.customer.email) || '–';
     const email = o.customer && o.customer.email || '';
     const phone = o.customer && o.customer.phone || '';
     const price = o.order_total != null ? Number(o.order_total).toLocaleString('cs-CZ') + ' Kč' : '–';
     const date = formatDate(o.creation_time);
     const sc = statusClass(o.status);
     const status = o.status || '–';
-    const addr = [o.street_postal||o.street_invoice, o.city_postal||o.city_invoice, o.zip_postal||o.zip_invoice].filter(Boolean).join(', ');
+    // Delivery address - prefer postal, fallback to invoice
+    const deliveryName = ((o.firstname_postal||o.firstname_invoice||'') + ' ' + (o.surname_postal||o.surname_invoice||'')).trim();
+    const deliveryStreet = o.street_postal || o.street_invoice || '';
+    const deliveryCity = o.city_postal || o.city_invoice || '';
+    const deliveryZip = o.zip_postal || o.zip_invoice || '';
+    const deliveryCountry = o.country_id_postal || o.country_id_invoice || '';
+    const deliveryAddr = [deliveryStreet, deliveryZip + ' ' + deliveryCity].filter(s => s.trim()).join(', ');
+    const companyPostal = o.company_postal && o.company_postal !== deliveryName ? o.company_postal : '';
     const shipment = o.shipment && o.shipment.name || '–';
     const voucher = o.discount_voucher ? o.discount_voucher.code + ' (−' + o.discount_voucher.amount + (o.discount_voucher.type==='percent'?'%':' Kč') + ')' : '';
 
@@ -741,7 +763,7 @@ function renderOrders(orders) {
     html += '<div class="order-number-badge">#' + id + '</div>';
     html += '<div class="order-info">';
     html += '<div class="order-name">' + name + '</div>';
-    html += '<div class="order-meta"><span>' + date + '</span></div>';
+    html += '<div class="order-meta"><span>' + date + '</span>' + (email ? '<span>' + email + '</span>' : '') + '</div>';
     html += '</div>';
     html += '<div class="order-right">';
     html += '<div class="order-price">' + price + '</div>';
@@ -750,9 +772,20 @@ function renderOrders(orders) {
 
     // Detail
     html += '<div class="order-detail" id="detail-' + id + '">';
+    // Contact
+    if (fullName) html += '<div class="detail-row"><label>Jméno</label><value>' + fullName + '</value></div>';
     if (email) html += '<div class="detail-row"><label>E-mail</label><value>' + email + '</value></div>';
     if (phone) html += '<div class="detail-row"><label>Telefon</label><value>' + phone + '</value></div>';
-    if (addr) html += '<div class="detail-row"><label>Adresa</label><value>' + addr + '</value></div>';
+    // Delivery address block
+    if (deliveryAddr) {
+      html += '<div class="detail-section-title">Doručovací adresa</div>';
+      if (companyPostal) html += '<div class="detail-row"><label>Firma</label><value>' + companyPostal + '</value></div>';
+      html += '<div class="detail-row"><label>Příjemce</label><value>' + deliveryName + '</value></div>';
+      html += '<div class="detail-row"><label>Ulice</label><value>' + deliveryStreet + '</value></div>';
+      html += '<div class="detail-row"><label>Město</label><value>' + deliveryZip + ' ' + deliveryCity + '</value></div>';
+      if (deliveryCountry && deliveryCountry !== 'cz') html += '<div class="detail-row"><label>Země</label><value>' + deliveryCountry.toUpperCase() + '</value></div>';
+    }
+    html += '<div class="detail-section-title">Doprava a platba</div>';
     html += '<div class="detail-row"><label>Doprava</label><value>' + shipment + '</value></div>';
     if (voucher) html += '<div class="detail-row"><label>Kupón</label><value>' + voucher + '</value></div>';
     html += itemsHtml;
@@ -781,6 +814,19 @@ function toggleCard(id) {
   }
 }
 
+async function activateNotifier() {
+  try {
+    await fetch(PROXY.replace('/proxy', '/activate'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login: apiLogin, key: apiKey, apiUrl: apiUrl })
+    });
+    console.log('Notifikace aktivovány');
+  } catch(e) {
+    console.log('Notifikace se nepodařilo aktivovat:', e.message);
+  }
+}
+
 function showLoginError(msg) {
   const el = document.getElementById('login-error');
   el.textContent = msg; el.style.display = 'block';
@@ -789,34 +835,39 @@ function hideLoginError() {
   document.getElementById('login-error').style.display = 'none';
 }
 
+// Enter key on login
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('login').style.display !== 'none') connect();
+});
+
 // Auto-login if credentials saved
-(async function() {
+document.addEventListener('DOMContentLoaded', async function() {
   const creds = loadCredentials();
   if (creds.login && creds.key && creds.url) {
     apiLogin = creds.login;
     apiKey = creds.key;
     apiUrl = creds.url;
+    // Pre-fill fields in case auto-login fails
+    document.getElementById('l-login').value = creds.login;
+    document.getElementById('l-key').value = creds.key;
+    document.getElementById('l-url').value = creds.url;
+    // Show app, hide login
     document.getElementById('login').style.display = 'none';
     document.getElementById('app').style.display = 'flex';
     document.getElementById('orders-list').innerHTML = '<div class="state-center"><div class="loader"></div><div class="state-text">Načítám objednávky…</div></div>';
     try {
       allOrders = await fetchOrders();
+      activateNotifier();
       buildFilters();
       renderOrders();
       toast('✓ ' + allOrders.length + ' objednávek', 'ok');
     } catch(e) {
-      // Token expired or error - show login
       clearCredentials();
       document.getElementById('login').style.display = 'flex';
       document.getElementById('app').style.display = 'none';
       showLoginError('Relace vypršela, přihlaste se znovu.');
     }
   }
-})();
-
-// Enter key on login
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' && document.getElementById('login').style.display !== 'none') connect();
 });
 </script>
 </body>
