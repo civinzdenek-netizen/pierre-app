@@ -712,22 +712,24 @@ function renderOrders(orders) {
   let html = '';
   orders.forEach(function(o) {
     const id = o.order_number || o.order_id;
-    const firstName = o.firstname_invoice || o.firstname_postal || '';
-    const lastName = o.surname_invoice || o.surname_postal || '';
+    // Fields can be on top level OR inside customer object
+    const firstName = o.firstname_invoice || (o.customer && o.customer.firstname_invoice) || o.firstname_postal || '';
+    const lastName = o.surname_invoice || (o.customer && o.customer.surname_invoice) || o.surname_postal || '';
     const fullName = (firstName + ' ' + lastName).trim();
     const name = fullName || (o.customer && o.customer.email) || '–';
-    const email = o.customer && o.customer.email || '';
-    const phone = o.customer && o.customer.phone || '';
+    const email = (o.customer && o.customer.email) || o.email || '';
+    const phone = (o.customer && o.customer.phone) || o.phone || '';
     const price = o.order_total != null ? Number(o.order_total).toLocaleString('cs-CZ') + ' Kč' : '–';
     const date = formatDate(o.creation_time);
     const sc = statusClass(o.status);
     const status = o.status || '–';
     // Delivery address - prefer postal, fallback to invoice
-    const deliveryName = ((o.firstname_postal||o.firstname_invoice||'') + ' ' + (o.surname_postal||o.surname_invoice||'')).trim();
-    const deliveryStreet = o.street_postal || o.street_invoice || '';
-    const deliveryCity = o.city_postal || o.city_invoice || '';
-    const deliveryZip = o.zip_postal || o.zip_invoice || '';
-    const deliveryCountry = o.country_id_postal || o.country_id_invoice || '';
+    const c = o.customer || {};
+    const deliveryName = ((o.firstname_postal||c.firstname_postal||o.firstname_invoice||c.firstname_invoice||'') + ' ' + (o.surname_postal||c.surname_postal||o.surname_invoice||c.surname_invoice||'')).trim();
+    const deliveryStreet = o.street_postal || c.street_postal || o.street_invoice || c.street_invoice || '';
+    const deliveryCity = o.city_postal || c.city_postal || o.city_invoice || c.city_invoice || '';
+    const deliveryZip = o.zip_postal || c.zip_postal || o.zip_invoice || c.zip_invoice || '';
+    const deliveryCountry = o.country_id_postal || c.country_id_postal || o.country_id_invoice || c.country_id_invoice || '';
     const deliveryAddr = [deliveryStreet, deliveryZip + ' ' + deliveryCity].filter(s => s.trim()).join(', ');
     const companyPostal = o.company_postal && o.company_postal !== deliveryName ? o.company_postal : '';
     const shipment = o.shipment && o.shipment.name || '–';
